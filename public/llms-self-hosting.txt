@@ -23,7 +23,9 @@ Set these on the HeyForm server. With Docker Compose, use the `heyform` service'
 | S3_PUBLIC_URL | String | | Public base URL used to serve uploaded files (e.g. CDN/custom domain or bucket public URL). If empty, application should fall back to provider object URL. |
 | FORM_ENCRYPTION_KEY | String | ✅ | Form encryption key |
 | BCRYPT_SALT | Number | | Bcrypt salt (default is 10) |
-| MONGO_URI | String | ✅ | MongoDB URI, for docker it should be like mongodb://mongo:27017/heyform |
+| DATABASE_DIALECT | String | | Database to use: `mongo` (default) or `postgres` |
+| DATABASE_URL | String | | PostgreSQL connection URL, required when `DATABASE_DIALECT` is `postgres`, e.g. postgresql://heyform:password@postgres:5432/heyform |
+| MONGO_URI | String | | MongoDB URI, required when `DATABASE_DIALECT` is `mongo`. For docker it should be like mongodb://mongo:27017/heyform |
 | MONGO_USER | String | | MongoDB user |
 | MONGO_PASSWORD | String | | MongoDB password |
 | MONGO_SSL_CA_PATH | String | | MongoDB SSL CA path |
@@ -147,6 +149,7 @@ Adapt the example before starting:
 - **CPU architecture.** The example uses the x86-64 KeyDB image. For ARM64 use `eqalpha/keydb:arm64_v6.3.3`.
 - **Local network.** Bind the published port to the host’s LAN address, e.g. `192.168.1.50:9157:9157`, and use `http://192.168.1.50:9157` for `APP_HOMEPAGE_URL`. Use the actual host address for both.
 - **Public HTTPS.** Set `APP_HOMEPAGE_URL` to the external HTTPS origin. Terminate TLS at a reverse proxy and forward requests with the original host and scheme. A proxy on the Docker host can use `http://127.0.0.1:9157`; a proxy on the same Compose network can use `http://heyform:9157`.
+- **PostgreSQL instead of MongoDB.** For a new installation only. Replace the mongo service with `postgres:17` (set `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` and a volume at `/var/lib/postgresql/data`). On heyform, remove `MONGO_URI` and set `DATABASE_DIALECT: postgres` and `DATABASE_URL: postgresql://<user>:<password>@postgres:5432/<db>`. HeyForm does not move data between MongoDB and PostgreSQL, so keep an existing installation on its current database.
 - **MongoDB authentication.** For a new database, set `MONGO_INITDB_ROOT_USERNAME` and `MONGO_INITDB_ROOT_PASSWORD` on the mongo service. On heyform, set matching `MONGO_USER` and `MONGO_PASSWORD` and use `mongodb://mongo:27017/heyform?authSource=admin`. For an existing database, use its existing credentials.
 
 From the Compose directory, run `docker compose up -d`. HeyForm initializes the database, runs migrations, and listens on port 9157. Open your configured `APP_HOMEPAGE_URL` and verify that the login page loads. Check `docker compose ps` and `docker compose logs heyform` if it does not.
@@ -158,4 +161,5 @@ From the Compose directory, run `docker compose up -d`. HeyForm initializes the 
 - [OpenID Connect](https://docs.heyform.net/open-source/configuration/oidc)
 - [Integrations](https://docs.heyform.net/open-source/configuration/integrations)
 - [Connect with Stripe](https://docs.heyform.net/open-source/configuration/stripe)
+- [PostgreSQL](https://docs.heyform.net/open-source/configuration/postgresql)
 - [Self-Hosting](https://docs.heyform.net/open-source/self-hosting)
