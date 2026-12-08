@@ -61,17 +61,17 @@
       </div>
 
       <div v-if="deployment === 'public'" class="grid gap-1.5">
-        <UiLabel for="compose-domain">
-          Domain
+        <UiLabel for="compose-url">
+          URL
         </UiLabel>
         <input
-          id="compose-domain"
-          v-model="domainInput"
-          type="text"
+          id="compose-url"
+          v-model="urlInput"
+          type="url"
           inputmode="url"
           autocomplete="off"
           spellcheck="false"
-          :placeholder="DEFAULT_DOMAIN"
+          :placeholder="DEFAULT_URL"
           :class="controlClass"
         >
       </div>
@@ -82,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-const DEFAULT_DOMAIN = 'form.yourcompany.com';
+const DEFAULT_URL = 'https://form.yourcompany.com';
 
 const controlClass
   = 'flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring';
@@ -91,20 +91,23 @@ const database = ref<'mongo' | 'postgres'>('mongo');
 const mongoImage = ref<'percona' | 'official'>('official');
 const cache = ref<'keydb' | 'redis'>('redis');
 const deployment = ref<'local' | 'public'>('local');
-const domainInput = ref('');
+const urlInput = ref('');
 
-// Accept a pasted URL as well as a bare host name; keep only host name characters.
-const domain = computed(() =>
-  domainInput.value
-    .trim()
-    .replace(/^[a-z]+:\/\//i, '')
-    .replace(/\/.*$/, '')
-    .replace(/[^\w.:-]/g, '') || DEFAULT_DOMAIN,
-);
+// The URL people open to sign in. Keep only its origin, assume https when the scheme is missing
+// and fall back to the example for anything that isn't a plain host name.
+const publicUrl = computed(() => {
+  const value = urlInput.value.trim();
+  try {
+    const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+    if (value && /^[\w.-]+$/.test(url.hostname))
+      return url;
+  } catch {}
+  return new URL(DEFAULT_URL);
+});
 
 const compose = computed(() => {
   const dbService = database.value === 'postgres' ? 'postgres' : 'mongo';
-  const homepageUrl = deployment.value === 'public' ? `http://${domain.value}` : 'http://127.0.0.1:9157';
+  const homepageUrl = deployment.value === 'public' ? publicUrl.value.origin : 'http://127.0.0.1:9157';
 
   const databaseEnv = database.value === 'postgres'
     ? [
@@ -192,7 +195,7 @@ const nginx = computed(() => [
   '',
   'server {',
   '  listen 80;',
-  `  server_name ${domain.value};`,
+  `  server_name ${publicUrl.value.hostname};`,
   '',
   '  location / {',
   '    proxy_pass http://heyform:9157;',
