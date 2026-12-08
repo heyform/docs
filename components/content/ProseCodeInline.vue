@@ -1,5 +1,5 @@
 <template>
-  <code class="docs-inline-code rounded-md bg-slate-100 px-2 py-1 text-[0.83em] text-slate-800 dark:bg-slate-800 dark:text-slate-100">
+  <code class="docs-inline-code rounded-md bg-muted px-2 py-1 text-[0.83em] text-foreground">
     <slot />
   </code>
 </template>

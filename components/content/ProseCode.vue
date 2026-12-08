@@ -64,7 +64,7 @@ const icon = iconMap.get(props.filename?.toLowerCase()) || iconMap.get(props.lan
 }
 
 .shiki .line.highlight {
-  background-color: rgb(15 23 42 / 0.9);
+  background-color: hsl(var(--foreground) / 0.08);
 }
 
 .shiki .line {
@@ -74,33 +74,5 @@ const icon = iconMap.get(props.filename?.toLowerCase()) || iconMap.get(props.lan
 
 .inline-copy .line {
   padding-right: 3.4rem;
-}
-
-.docs-code .shiki,
-.docs-code .shiki span {
-  background: transparent !important;
-}
-
-.docs-code .token.keyword,
-.docs-code .keyword {
-  color: rgb(34 211 238) !important;
-}
-
-.docs-code .token.string,
-.docs-code .string {
-  color: rgb(251 191 36) !important;
-}
-
-.docs-code .token.variable,
-.docs-code .variable,
-.docs-code .token.parameter,
-.docs-code .parameter {
-  color: rgb(251 113 133) !important;
-}
-
-.docs-code .token.comment,
-.docs-code .comment {
-  color: rgb(100 116 139) !important;
-  font-style: italic;
 }
 </style>

@@ -1,6 +1,6 @@
 <template>
   <div class="grid min-w-0 items-start gap-x-8 gap-y-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] xl:grid-rows-[auto_1fr]">
-    <div class="flex min-w-0 items-start gap-3 rounded-lg border bg-muted/40 px-4 py-3">
+    <div class="flex min-w-0 items-start gap-3 rounded-lg border bg-muted px-4 py-3">
       <span :class="methodColor" class="shrink-0 rounded px-2 text-xs font-semibold leading-6">
         {{ method }}
       </span>
