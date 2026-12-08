@@ -1,0 +1,161 @@
+# HeyForm self-hosting
+
+## Environment variables
+
+Set these on the HeyForm server. With Docker Compose, use the `heyform` service's `environment` block or an `env_file`.
+
+| Name | Type | Required | Description |
+| ---------------------------------- | ------- | -------- | ---------------|
+| APP_LISTEN_PORT | Number | | Port to listen (default is 9157) |
+| APP_LISTEN_HOSTNAME | String | | Hostname (default is 0.0.0.0) |
+| APP_HOMEPAGE_URL | String | | Website homepage URL (e.g. [https://exampledomain.com](https://exampledomain.com)) |
+| APP_DISABLE_REGISTRATION | Boolean | | Disable user registration (default is false) |
+| COOKIE_MAX_AGE | String | | Cookie max age (default is 1year) |
+| SESSION_KEY | String | ✅ | Session encryption key |
+| SESSION_MAX_AGE | String | | Session max age (default is 15days) |
+| UPLOAD_FILE_TYPES | String | | Upload file types (e.g. .jpg,.png,.bmp,.zip) |
+| UPLOAD_FILE_SIZE | Number | | Upload file size (default is 10mb) |
+| S3_ENDPOINT | String | | S3 API endpoint URL (e.g. `https://s3.amazonaws.com` or provider endpoint like MinIO/Cloudflare R2). Required when using S3-compatible storage for uploads. |
+| S3_REGION | String | | S3 region for the bucket (e.g. `us-east-1`). Required by most S3-compatible providers for request signing. |
+| S3_BUCKET | String | | S3 bucket name used to store uploaded files. Required when using S3-compatible storage. |
+| S3_ACCESS_KEY_ID | String | | Access key ID used to authenticate with S3-compatible storage. Required for authenticated bucket access. |
+| S3_SECRET_ACCESS_KEY | String | | Secret access key paired with `S3_ACCESS_KEY_ID` for S3 authentication. Keep this value private. |
+| S3_PUBLIC_URL | String | | Public base URL used to serve uploaded files (e.g. CDN/custom domain or bucket public URL). If empty, application should fall back to provider object URL. |
+| FORM_ENCRYPTION_KEY | String | ✅ | Form encryption key |
+| BCRYPT_SALT | Number | | Bcrypt salt (default is 10) |
+| MONGO_URI | String | ✅ | MongoDB URI, for docker it should be like mongodb://mongo:27017/heyform |
+| MONGO_USER | String | | MongoDB user |
+| MONGO_PASSWORD | String | | MongoDB password |
+| MONGO_SSL_CA_PATH | String | | MongoDB SSL CA path |
+| REDIS_HOST | String | | Redis host (default is 127.0.0.1), use the Compose service name, e.g. keydb |
+| REDIS_PORT | Number | | Redis port (default is 6379) |
+| REDIS_PASSWORD | String | | Redis password |
+| REDIS_DB | Number | | Redis DB (default is 0) |
+| REDIS_TLS | String | | JSON object passed to ioredis as TLS connection options. Leave empty for plaintext, use `{}` to enable TLS with Node.js defaults, or provide options such as `{"servername":"redis.example.com"}`. |
+| VERIFY_USER_EMAIL | Boolean | | Whether it is necessary to verify the email addresses of the new users (default is false) |
+| SMTP_FROM | String | | SMTP from (e.g. `Heyform <support@heyform.net>`) |
+| SMTP_HOST | String | | SMTP host |
+| SMTP_PORT | Number | | SMTP port |
+| SMTP_USER | String | | SMTP user |
+| SMTP_SECURE | Boolean | | If true, the connection will use TLS when connecting to server |
+| SMTP_IGNORE_CERT | Boolean | | If true will ignore TLS certificate errors |
+| SMTP_PASSWORD | String | | SMTP password |
+| GOOGLE_RECAPTCHA_KEY | String | | [https://cloud.google.com/recaptcha-enterprise/docs/create-key-website](https://cloud.google.com/recaptcha-enterprise/docs/create-key-website) |
+| GOOGLE_RECAPTCHA_SECRET | String | | Google reCAPTCHA secret |
+| AKISMET_KEY | String | | Akismet key |
+| APPLE_LOGIN_TEAM_ID | String | | Apple login team ID |
+| APPLE_LOGIN_WEB_CLIENT_ID | String | | Apple login web client ID |
+| APPLE_LOGIN_KEY_ID | String | | Apple login key ID |
+| APPLE_LOGIN_PRIVATE_KEY_PATH | String | | Apple login private key path |
+| GOOGLE_LOGIN_CLIENT_ID | String | | Google login client ID |
+| GOOGLE_LOGIN_CLIENT_SECRET | String | | Google login client secret |
+| OIDC_CLIENT_ID | String | | OpenID Connect client ID. Required together with `OIDC_CLIENT_SECRET` and `OIDC_ISSUER` to enable [OIDC login](https://docs.heyform.net/open-source/configuration/oidc). |
+| OIDC_CLIENT_SECRET | String | | OpenID Connect client secret. Keep this value private. Required together with `OIDC_CLIENT_ID` and `OIDC_ISSUER` to enable OIDC login. |
+| OIDC_ISSUER | String | | Issuer identifier advertised by the OpenID Connect provider (for example, `https://sso.example.com`). Required together with `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` to enable OIDC login. |
+| OIDC_DISPLAY_NAME | String | | Label shown on the OIDC login button (default is `SSO`). |
+| OIDC_CLIENT_AUTH_METHOD | String | | Token endpoint authentication method: `client_secret_basic` (default) or `client_secret_post`. It must match the provider client registration. |
+| OIDC_ALLOW_PROVISIONING | Boolean | | Allow a new OIDC identity to create an account when `APP_DISABLE_REGISTRATION=true` (default is false). Enable only for a trusted provider. |
+| STRIPE_PUBLISHABLE_KEY | String | | [https://docs.stripe.com/keys](https://docs.stripe.com/keys) |
+| STRIPE_SECRET_KEY | String | | Stripe secret key |
+| STRIPE_CONNECT_CLIENT_ID | String | | Stripe connect client ID |
+| STRIPE_WEBHOOK_SECRET_KEY | String | | Stripe payment webhook secret key |
+| BULL_JOB_ATTEMPTS | Number | | Bull job attempts (default is 3) |
+| BULL_JOB_TIMEOUT | String | | Bull job timeout (default is 1minute) |
+| BULL_JOB_BACKOFF_DELAY | Number | | Bull job backoff delay (default is 3000) |
+| BULL_JOB_BACKOFF_TYPE | String | | Bull job backoff type (default is 'fixed') |
+| INVITE_CODE_EXPIRE_DAYS | Number | | Invite code expire days (default is 7) |
+| FORM_REPORT_RATE | String | | Form report rate (default is 5seconds) |
+| VERIFICATION_CODE_EXPIRE | String | | Verification code expire (default is 10minutes) |
+| VERIFICATION_CODE_LIMIT | Number | | Verification code limit (default is 5) |
+| ACCOUNT_DELETION_SCHEDULE_INTERVAL | String | | Account deletion schedule interval (default is 2days) |
+| UNSPLASH_CLIENT_ID | String | | Unsplash client ID (Access Key) |
+| OPENAI_BASE_URL | String | | URL (default is [https://api.openai.com/v1](https://api.openai.com/v1)) |
+| OPENAI_API_KEY | String | | OpenAI API key, you can find it on [https://platform.openai.com/api-keys](https://platform.openai.com/api-keys) |
+| OPENAI_GPT_MODEL | String | | GPT model (default is gpt-3.5-turbo-0125) |
+| ALLOW_PRIVATE_OUTBOUND | Boolean | | Allow webhooks and the image proxy to reach localhost and private network addresses, e.g. internal services or a proxy using fake-IP DNS (default is false). ⚠️ Any form owner could then reach your internal network, so only enable it when you trust everyone who can create forms. |
+
+## Authentication with Google
+
+Create or select a project in Google Cloud. Configure the OAuth consent screen with an app name and your authorized domain. Create an OAuth client of type **Web application**. Use your external HeyForm URL as the authorized JavaScript origin and append `/connect/google/callback` to that URL for the authorized redirect URI. Set `GOOGLE_LOGIN_CLIENT_ID` and `GOOGLE_LOGIN_CLIENT_SECRET` to the issued credentials, then restart HeyForm.
+
+## OpenID Connect (OIDC)
+
+HeyForm supports one instance-wide OIDC provider. Register a confidential web application with the authorization code flow, the scopes `openid profile email`, and the exact redirect URI `https://forms.example.com/connect/oidc/callback`. Replace the example origin with your external `APP_HOMEPAGE_URL` throughout. The provider must support discovery, return a stable `sub`, and supply a verified email address for account linking and provisioning.
+
+1. Set `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, and `OIDC_ISSUER` on the server. Copy the issuer exactly from the provider, including its path and any trailing slash. Set the display name and client authentication method if needed.
+2. Serve HeyForm over HTTPS for the secure OAuth state cookie. Forward `/connect/oidc` and its callback without rewriting the paths or query strings. The HeyForm container needs network access to the discovery, JWKS, token, and UserInfo endpoints.
+3. Restart HeyForm and test the first administrator login while password login is still available. With registration disabled, enable OIDC provisioning only if the provider is trusted to create accounts.
+4. Before changing issuers, plan how to migrate linked accounts. If setup fails, restore the previous OIDC settings or remove the three required values and restart. Local accounts and data are preserved.
+
+## Integrations
+
+Form owners enable integrations in the form’s **Integrations** tab. Webhooks and Privatus Analytics work without credentials. Google Sheets and other integrations that store credentials require `INTEGRATION_ENCRYPTION_KEY`; incomplete configurations are hidden.
+
+- **Encryption key.** Generate a separate key locally with `openssl rand -base64 32` and back it up. Losing it requires reconnecting accounts and re-entering API keys. To rotate it, put the old value in `INTEGRATION_ENCRYPTION_KEY_PREVIOUS`, set the new key, and restart. Run `node dist/src/cli/reencrypt-integration-secrets.js` in the HeyForm container. After it succeeds, remove the previous key and restart.
+- **Google Sheets.** In Google Cloud, enable the Google Sheets API and create a Web application OAuth client. Register `APP_HOMEPAGE_URL` followed by `/api/integrations/oauth/callback` as the redirect URI. Set `GOOGLE_INTEGRATION_CLIENT_ID` and `GOOGLE_INTEGRATION_CLIENT_SECRET`, then restart. These credentials are separate from Google login. Use an Internal consent screen for your organization or publish it to Production. Testing mode expires connections after seven days. Form owners can then select **Connect Google account**. Connected accounts are shared within their workspace.
+- **Private webhooks.** Webhooks reject private and loopback destinations by default. If a proxy uses fake-IP DNS, exclude the webhook domain there. Enable `ALLOW_PRIVATE_OUTBOUND` only when every form owner is trusted to reach services on the server’s internal network.
+- **Troubleshooting.** For a missing integration, check the encryption key and provider credentials. For a redirect mismatch, compare the registered URI with the external scheme, host, port, and callback path. Reconnect a revoked or expired account to resume sending pending submissions.
+
+## Stripe payments
+
+Enable OAuth for Standard accounts in Stripe Connect, register your external HeyForm URL followed by `/connect/stripe/callback`, and copy the live client ID. Add a webhook at the same origin with the path `/payment/intent/webhook`. Select events on connected accounts and subscribe to `payment_intent.succeeded`. Set `STRIPE_CONNECT_CLIENT_ID`, `STRIPE_WEBHOOK_SECRET_KEY` (the endpoint signing secret), `STRIPE_PUBLISHABLE_KEY`, and `STRIPE_SECRET_KEY` on the server.
+
+## Self-hosting
+
+### Deploy with Docker Compose
+
+Install Docker and Docker Compose on the host. For a new installation, run `openssl rand -base64 32` twice and save the results as separate `SESSION_KEY` and `FORM_ENCRYPTION_KEY` entries in a private `.env` alongside `docker-compose.yml`.
+
+```yaml
+services:
+  heyform:
+    image: heyform/community-edition:latest
+    restart: always
+    depends_on: [mongo, keydb]
+    ports:
+      - "127.0.0.1:9157:9157"
+    volumes:
+      - ./assets:/app/packages/server/static/upload
+    environment:
+      APP_HOMEPAGE_URL: http://127.0.0.1:9157
+      SESSION_KEY: ${SESSION_KEY:?Set SESSION_KEY in .env}
+      FORM_ENCRYPTION_KEY: ${FORM_ENCRYPTION_KEY:?Set FORM_ENCRYPTION_KEY in .env}
+      MONGO_URI: mongodb://mongo:27017/heyform
+      REDIS_HOST: keydb
+      REDIS_PORT: 6379
+
+  mongo:
+    image: percona/percona-server-mongodb:latest
+    restart: always
+    volumes:
+      - mongodb_data:/data/db
+
+  keydb:
+    image: eqalpha/keydb:x86_64_v6.3.3
+    restart: always
+    command: keydb-server --appendonly yes --protected-mode no
+    volumes:
+      - keydb:/data
+
+volumes:
+  mongodb_data:
+  keydb:
+```
+
+Adapt the example before starting:
+
+- **CPU architecture.** The example uses the x86-64 KeyDB image. For ARM64 use `eqalpha/keydb:arm64_v6.3.3`.
+- **Local network.** Bind the published port to the host’s LAN address, e.g. `192.168.1.50:9157:9157`, and use `http://192.168.1.50:9157` for `APP_HOMEPAGE_URL`. Use the actual host address for both.
+- **Public HTTPS.** Set `APP_HOMEPAGE_URL` to the external HTTPS origin. Terminate TLS at a reverse proxy and forward requests with the original host and scheme. A proxy on the Docker host can use `http://127.0.0.1:9157`; a proxy on the same Compose network can use `http://heyform:9157`.
+- **MongoDB authentication.** For a new database, set `MONGO_INITDB_ROOT_USERNAME` and `MONGO_INITDB_ROOT_PASSWORD` on the mongo service. On heyform, set matching `MONGO_USER` and `MONGO_PASSWORD` and use `mongodb://mongo:27017/heyform?authSource=admin`. For an existing database, use its existing credentials.
+
+From the Compose directory, run `docker compose up -d`. HeyForm initializes the database, runs migrations, and listens on port 9157. Open your configured `APP_HOMEPAGE_URL` and verify that the login page loads. Check `docker compose ps` and `docker compose logs heyform` if it does not.
+
+## Source pages
+
+- [Environment Variables](https://docs.heyform.net/open-source/configuration/environment-variables)
+- [Authentication](https://docs.heyform.net/open-source/configuration/authentication)
+- [OpenID Connect](https://docs.heyform.net/open-source/configuration/oidc)
+- [Integrations](https://docs.heyform.net/open-source/configuration/integrations)
+- [Connect with Stripe](https://docs.heyform.net/open-source/configuration/stripe)
+- [Self-Hosting](https://docs.heyform.net/open-source/self-hosting)

@@ -1,6 +1,7 @@
 export default defineEventHandler(async (event) => {
   const sections = await loadLlmsSections(event);
   const lines = [`# ${LLMS_TITLE}`, '', `> ${LLMS_SUMMARY}`, '', `The full documentation in a single file: ${LLMS_SITE_URL}/llms-full.txt`];
+  lines.push('', `[Self-hosting and configuration](${LLMS_SITE_URL}/llms-self-hosting.txt)`);
 
   for (const section of sections) {
     lines.push('', `## ${section.title}`, '');
