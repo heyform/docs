@@ -22,11 +22,11 @@
             MongoDB image
           </UiLabel>
           <select id="compose-mongo-image" v-model="mongoImage" :class="controlClass">
-            <option value="percona">
-              Percona Server for MongoDB
-            </option>
             <option value="official">
               MongoDB (official)
+            </option>
+            <option value="percona">
+              Percona Server for MongoDB
             </option>
           </select>
         </div>
@@ -37,11 +37,11 @@
           Cache
         </UiLabel>
         <select id="compose-cache" v-model="cache" :class="controlClass">
-          <option value="keydb">
-            KeyDB
-          </option>
           <option value="redis">
             Redis
+          </option>
+          <option value="keydb">
+            KeyDB
           </option>
         </select>
       </div>
@@ -88,8 +88,8 @@ const controlClass
   = 'flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring';
 
 const database = ref<'mongo' | 'postgres'>('mongo');
-const mongoImage = ref<'percona' | 'official'>('percona');
-const cache = ref<'keydb' | 'redis'>('keydb');
+const mongoImage = ref<'percona' | 'official'>('official');
+const cache = ref<'keydb' | 'redis'>('redis');
 const deployment = ref<'local' | 'public'>('local');
 const domainInput = ref('');
 
