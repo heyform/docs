@@ -54,6 +54,8 @@
 }
 
 .docs-code {
+  --code-padding-y: 0.75rem;
+  position: relative;
   margin-top: 1.75rem;
   margin-bottom: 1.75rem;
   width: 100%;
@@ -76,7 +78,6 @@
 }
 
 .docs-code__body {
-  position: relative;
   font-size: 0.875rem;
   line-height: 1.5rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
@@ -89,7 +90,7 @@
 
 .docs-code pre {
   margin: 0;
-  padding: 1.25rem 0;
+  padding: var(--code-padding-y) 0;
   color: inherit;
   font-size: 0.875rem;
   line-height: 1.5rem;
@@ -104,7 +105,8 @@
 .docs-copy-button {
   position: absolute;
   right: 1rem;
-  top: 0.9rem;
+  top: var(--code-padding-y);
+  display: flex;
 }
 
 .docs-link-block {

@@ -1,5 +1,5 @@
 <template>
-  <div class="docs-code" :class="[inGroup && 'rounded-none border-x-0 border-b-0 mb-0 mt-0']">
+  <div class="docs-code group/code" :class="[inGroup && 'rounded-none border-x-0 border-b-0 mb-0 mt-0']">
     <div v-if="!inGroup && filename" class="docs-code__header">
       <Icon v-if="icon" :name="icon" class="self-center" />
       <span class="docs-label">{{ filename }}</span>
@@ -7,18 +7,18 @@
         <CodeCopy :code="code" />
       </span>
     </div>
-    <UiScrollArea>
+    <UiScrollArea :class="!filename && 'mr-12'">
       <div
         class="docs-code__body overflow-x-auto"
-        :class="[`highlight-${language}`, !filename && 'inline-copy']"
+        :class="`highlight-${language}`"
       >
-        <span v-if="!filename" class="docs-copy-button">
-          <CodeCopy :code="code" />
-        </span>
         <slot />
       </div>
       <ScrollBar orientation="horizontal" />
     </UiScrollArea>
+    <span v-if="!filename" class="docs-copy-button">
+      <CodeCopy :code="code" />
+    </span>
   </div>
 </template>
 
@@ -72,7 +72,4 @@ const icon = iconMap.get(props.filename?.toLowerCase()) || iconMap.get(props.lan
   padding-right: 1.5rem;
 }
 
-.inline-copy .line {
-  padding-right: 3.4rem;
-}
 </style>
