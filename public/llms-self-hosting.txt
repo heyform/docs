@@ -56,6 +56,7 @@ Set these on the HeyForm server. With Docker Compose, use the `heyform` service'
 | OIDC_ISSUER | String | | Issuer identifier advertised by the OpenID Connect provider (for example, `https://sso.example.com`). Required together with `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` to enable OIDC login. |
 | OIDC_DISPLAY_NAME | String | | Label shown on the OIDC login button (default is `SSO`). |
 | OIDC_CLIENT_AUTH_METHOD | String | | Token endpoint authentication method: `client_secret_basic` (default) or `client_secret_post`. It must match the provider client registration. |
+| OIDC_EMAIL_VERIFIED_CLAIM | String | | Name of the ID token claim that marks the email as verified (default is `email_verified`). Set it only for a provider that never sends `email_verified`, for example `xms_edov` for Microsoft Entra ID. A custom claim is read from the ID token and must be the boolean `true`. See [OIDC login](https://docs.heyform.net/open-source/configuration/oidc#verified-email-claim). |
 | OIDC_ALLOW_PROVISIONING | Boolean | | Allow a new OIDC identity to create an account when `APP_DISABLE_REGISTRATION=true` (default is false). Enable only for a trusted provider. |
 | STRIPE_PUBLISHABLE_KEY | String | | [https://docs.stripe.com/keys](https://docs.stripe.com/keys) |
 | STRIPE_SECRET_KEY | String | | Stripe secret key |
@@ -82,7 +83,7 @@ Create or select a project in Google Cloud. Configure the OAuth consent screen w
 
 ## OpenID Connect (OIDC)
 
-HeyForm supports one instance-wide OIDC provider. Register a confidential web application with the authorization code flow, the scopes `openid profile email`, and the exact redirect URI `https://forms.example.com/connect/oidc/callback`. Replace the example origin with your external `APP_HOMEPAGE_URL` throughout. The provider must support discovery, return a stable `sub`, and supply a verified email address for account linking and provisioning.
+HeyForm supports one instance-wide OIDC provider. Register a confidential web application with the authorization code flow, the scopes `openid profile email`, and the exact redirect URI `https://forms.example.com/connect/oidc/callback`. Replace the example origin with your external `APP_HOMEPAGE_URL` throughout. The provider must support discovery, return a stable `sub`, and supply a verified email address for account linking and provisioning. Providers that mark verified addresses with another claim need `OIDC_EMAIL_VERIFIED_CLAIM`: for Microsoft Entra ID, add the `email` and `xms_edov` optional claims to the ID token, set `OIDC_EMAIL_VERIFIED_CLAIM=xms_edov`, and use `https://login.microsoftonline.com/<tenant-id>/v2.0` as the issuer.
 
 1. Set `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, and `OIDC_ISSUER` on the server. Copy the issuer exactly from the provider, including its path and any trailing slash. Set the display name and client authentication method if needed.
 2. Serve HeyForm over HTTPS for the secure OAuth state cookie. Forward `/connect/oidc` and its callback without rewriting the paths or query strings. The HeyForm container needs network access to the discovery, JWKS, token, and UserInfo endpoints.
