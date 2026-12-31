@@ -23,8 +23,8 @@ Set these on the HeyForm server. With Docker Compose, use the `heyform` service'
 | S3_PUBLIC_URL | String | | Public base URL used to serve uploaded files (e.g. CDN/custom domain or bucket public URL). If empty, application should fall back to provider object URL. |
 | FORM_ENCRYPTION_KEY | String | ✅ | Form encryption key |
 | BCRYPT_SALT | Number | | Bcrypt salt (default is 10) |
-| DATABASE_DIALECT | String | | Database to use: `mongo` (default) or `postgres` |
-| DATABASE_URL | String | | PostgreSQL connection URL, required when `DATABASE_DIALECT` is `postgres`, e.g. postgresql://heyform:password@postgres:5432/heyform |
+| DATABASE_DIALECT | String | | Database to use: `mongo` (default), `postgres`, or `mysql` for MySQL 8.4+ and MariaDB 11.4+. See [PostgreSQL](https://docs.heyform.net/open-source/configuration/postgresql) and [MySQL and MariaDB](https://docs.heyform.net/open-source/configuration/mysql) |
+| DATABASE_URL | String | | Connection URL, required when `DATABASE_DIALECT` is `postgres` or `mysql`, e.g. postgresql://heyform:password@postgres:5432/heyform or mysql://heyform:password@mysql:3306/heyform |
 | MONGO_URI | String | | MongoDB URI, required when `DATABASE_DIALECT` is `mongo`. For docker it should be like mongodb://mongo:27017/heyform |
 | MONGO_USER | String | | MongoDB user |
 | MONGO_PASSWORD | String | | MongoDB password |
@@ -71,11 +71,11 @@ Set these on the HeyForm server. With Docker Compose, use the `heyform` service'
 | VERIFICATION_CODE_EXPIRE | String | | Verification code expire (default is 10minutes) |
 | VERIFICATION_CODE_LIMIT | Number | | Verification code limit (default is 5) |
 | ACCOUNT_DELETION_SCHEDULE_INTERVAL | String | | Account deletion schedule interval (default is 2days) |
-| UNSPLASH_CLIENT_ID | String | | Unsplash client ID (Access Key) |
-| OPENAI_BASE_URL | String | | URL (default is [https://api.openai.com/v1](https://api.openai.com/v1)) |
-| OPENAI_API_KEY | String | | OpenAI API key, you can find it on [https://platform.openai.com/api-keys](https://platform.openai.com/api-keys) |
-| OPENAI_GPT_MODEL | String | | GPT model (default is gpt-3.5-turbo-0125) |
-| ALLOW_PRIVATE_OUTBOUND | Boolean | | Allow webhooks and the image proxy to reach localhost and private network addresses, e.g. internal services or a proxy using fake-IP DNS (default is false). ⚠️ Any form owner could then reach your internal network, so only enable it when you trust everyone who can create forms. |
+| UNSPLASH_CLIENT_ID | String | | Unsplash client ID (Access Key). Turns on the photo picker, and photo search for the [AI Agent](https://docs.heyform.net/features/ai-agent#photos-and-images) |
+| OPENAI_BASE_URL | String | | Deprecated. URL (default is [https://api.openai.com/v1](https://api.openai.com/v1)). Used only with `OPENAI_API_KEY` |
+| OPENAI_API_KEY | String | | Deprecated. Used only for translations while a workspace has no Translations model. Connect a provider in **Workspace Settings → AI Agent** instead. See [AI Agent](https://docs.heyform.net/features/ai-agent#self-hosting) |
+| OPENAI_GPT_MODEL | String | | Deprecated. Model used with `OPENAI_API_KEY` (default is gpt-6-luna) |
+| ALLOW_PRIVATE_OUTBOUND | Boolean | | Allow webhooks, the image proxy and AI providers with a custom URL, such as Ollama, to reach localhost and private network addresses, e.g. internal services or a proxy using fake-IP DNS (default is false). ⚠️ Any form owner could then reach your internal network, so only enable it when you trust everyone who can create forms. |
 
 ## Authentication with Google
 
@@ -151,6 +151,7 @@ Adapt the example before starting:
 - **Local network.** Bind the published port to the host’s LAN address, e.g. `192.168.1.50:9157:9157`, and use `http://192.168.1.50:9157` for `APP_HOMEPAGE_URL`. Use the actual host address for both.
 - **Public HTTPS.** Set `APP_HOMEPAGE_URL` to the external HTTPS origin. Terminate TLS at a reverse proxy and forward requests with the original host and scheme. A proxy on the Docker host can use `http://127.0.0.1:9157`; a proxy on the same Compose network can use `http://heyform:9157`.
 - **PostgreSQL instead of MongoDB.** For a new installation only. Replace the mongo service with `postgres:17` (set `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` and a volume at `/var/lib/postgresql/data`). On heyform, remove `MONGO_URI` and set `DATABASE_DIALECT: postgres` and `DATABASE_URL: postgresql://<user>:<password>@postgres:5432/<db>`. HeyForm does not move data between MongoDB and PostgreSQL, so keep an existing installation on its current database.
+- **MySQL or MariaDB instead of MongoDB.** For a new installation only. Replace the mongo service with `mysql:8.4` or `mariadb:11.4` (set `MYSQL_ROOT_PASSWORD`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE` and a volume at `/var/lib/mysql`). On heyform, remove `MONGO_URI` and set `DATABASE_DIALECT: mysql` and `DATABASE_URL: mysql://<user>:<password>@mysql:3306/<db>`. MySQL 8.4 without TLS needs `?allowPublicKeyRetrieval=true`; add `?ssl-mode=REQUIRED` or `VERIFY_IDENTITY` for TLS. The user needs `ALTER` on the database.
 - **MongoDB authentication.** For a new database, set `MONGO_INITDB_ROOT_USERNAME` and `MONGO_INITDB_ROOT_PASSWORD` on the mongo service. On heyform, set matching `MONGO_USER` and `MONGO_PASSWORD` and use `mongodb://mongo:27017/heyform?authSource=admin`. For an existing database, use its existing credentials.
 
 From the Compose directory, run `docker compose up -d`. HeyForm initializes the database, runs migrations, and listens on port 9157. Open your configured `APP_HOMEPAGE_URL` and verify that the login page loads. Check `docker compose ps` and `docker compose logs heyform` if it does not.
@@ -163,4 +164,6 @@ From the Compose directory, run `docker compose up -d`. HeyForm initializes the 
 - [Integrations](https://docs.heyform.net/open-source/configuration/integrations)
 - [Connect with Stripe](https://docs.heyform.net/open-source/configuration/stripe)
 - [PostgreSQL](https://docs.heyform.net/open-source/configuration/postgresql)
+- [MySQL and MariaDB](https://docs.heyform.net/open-source/configuration/mysql)
+- [AI Agent](https://docs.heyform.net/features/ai-agent)
 - [Self-Hosting](https://docs.heyform.net/open-source/self-hosting)

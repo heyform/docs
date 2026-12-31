@@ -14,6 +14,12 @@
             <option value="postgres">
               PostgreSQL
             </option>
+            <option value="mysql">
+              MySQL
+            </option>
+            <option value="mariadb">
+              MariaDB
+            </option>
           </select>
         </div>
 
@@ -85,9 +91,9 @@
 const DEFAULT_URL = 'https://form.yourcompany.com';
 
 const controlClass
-  = 'flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring';
+  = 'flex h-9 w-full rounded-md border border-input bg-[var(--docs-code)] px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground hover:border-foreground/15 focus-visible:bg-background focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring';
 
-const database = ref<'mongo' | 'postgres'>('mongo');
+const database = ref<'mongo' | 'postgres' | 'mysql' | 'mariadb'>('mongo');
 const mongoImage = ref<'percona' | 'official'>('official');
 const cache = ref<'keydb' | 'redis'>('redis');
 const deployment = ref<'local' | 'public'>('local');
@@ -106,7 +112,8 @@ const publicUrl = computed(() => {
 });
 
 const compose = computed(() => {
-  const dbService = database.value === 'postgres' ? 'postgres' : 'mongo';
+  const dbService = database.value;
+  const isMysql = database.value === 'mysql' || database.value === 'mariadb';
   const homepageUrl = deployment.value === 'public' ? publicUrl.value.origin : 'http://127.0.0.1:9157';
 
   const databaseEnv = database.value === 'postgres'
@@ -114,29 +121,49 @@ const compose = computed(() => {
         '      DATABASE_DIALECT: postgres',
         '      DATABASE_URL: \'postgresql://heyform:heyform@postgres:5432/heyform\'',
       ]
-    : ['      MONGO_URI: \'mongodb://mongo:27017/heyform\''];
+    : isMysql
+      ? [
+          '      DATABASE_DIALECT: mysql',
+          // MySQL 8.4 needs it for password logins without TLS
+          `      DATABASE_URL: 'mysql://heyform:heyform@${dbService}:3306/heyform${database.value === 'mysql' ? '?allowPublicKeyRetrieval=true' : ''}'`,
+        ]
+      : ['      MONGO_URI: \'mongodb://mongo:27017/heyform\''];
 
-  const databaseService = database.value === 'postgres'
+  const databaseService = isMysql
     ? [
-        '  postgres:',
-        '    image: postgres:17',
+        `  ${dbService}:`,
+        `    image: ${database.value === 'mysql' ? 'mysql:8.4' : 'mariadb:11.4'}`,
         '    restart: always',
         '    environment:',
-        '      POSTGRES_USER: heyform',
-        '      POSTGRES_PASSWORD: heyform',
-        '      POSTGRES_DB: heyform',
+        '      MYSQL_ROOT_PASSWORD: heyform',
+        '      MYSQL_USER: heyform',
+        '      MYSQL_PASSWORD: heyform',
+        '      MYSQL_DATABASE: heyform',
         '    volumes:',
-        '      # Persist PostgreSQL data',
-        '      - postgres_data:/var/lib/postgresql/data',
+        `      # Persist ${database.value === 'mysql' ? 'MySQL' : 'MariaDB'} data`,
+        `      - ${dbService}_data:/var/lib/mysql`,
       ]
-    : [
-        '  mongo:',
-        `    image: ${mongoImage.value === 'official' ? 'mongo:latest' : 'percona/percona-server-mongodb:latest'}`,
-        '    restart: always',
-        '    volumes:',
-        '      # Persist MongoDB data',
-        '      - mongodb_data:/data/db',
-      ];
+    : database.value === 'postgres'
+      ? [
+          '  postgres:',
+          '    image: postgres:17',
+          '    restart: always',
+          '    environment:',
+          '      POSTGRES_USER: heyform',
+          '      POSTGRES_PASSWORD: heyform',
+          '      POSTGRES_DB: heyform',
+          '    volumes:',
+          '      # Persist PostgreSQL data',
+          '      - postgres_data:/var/lib/postgresql/data',
+        ]
+      : [
+          '  mongo:',
+          `    image: ${mongoImage.value === 'official' ? 'mongo:latest' : 'percona/percona-server-mongodb:latest'}`,
+          '    restart: always',
+          '    volumes:',
+          '      # Persist MongoDB data',
+          '      - mongodb_data:/data/db',
+        ];
 
   const cacheService = cache.value === 'redis'
     ? [
@@ -184,7 +211,7 @@ const compose = computed(() => {
     ...cacheService,
     '',
     'volumes:',
-    `  ${database.value === 'postgres' ? 'postgres_data' : 'mongodb_data'}:`,
+    `  ${database.value === 'mongo' ? 'mongodb_data' : `${dbService}_data`}:`,
     `  ${cache.value}:`,
   ].join('\n');
 });
