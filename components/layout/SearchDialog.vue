@@ -1,28 +1,29 @@
 <template>
   <UiDialog v-model:open="open">
-    <UiDialogContent class="p-0">
+    <UiDialogContent class="max-w-[600px] overflow-hidden border-0 p-0 shadow-xl sm:top-[10vh] sm:translate-y-0 sm:rounded-[20px]">
       <VisuallyHidden as-child>
         <UiDialogTitle />
       </VisuallyHidden>
       <VisuallyHidden as-child>
         <UiDialogDescription aria-describedby="undefined" />
       </VisuallyHidden>
-      <UiCommand v-model:search-term="input" class="h-svh md:h-[350px]">
+      <UiCommand v-model:search-term="input" class="h-svh rounded-none sm:h-[min(80vh,320px)] [&_[cmdk-input-wrapper]]:bg-muted/60">
         <UiCommandInput
+          class="h-[54px] pr-7 text-[13px]"
           placeholder="Search documentation..."
           @keydown.enter="handleEnter"
           @keydown.down="handleNavigate(1)"
           @keydown.up="handleNavigate(-1)"
         />
-        <UiCommandList class="text-sm" @escape-key-down="open = false">
+        <UiCommandList class="text-[13px] [&_[role=option]]:rounded-[10px] [&_[role=option]]:py-2 [&_[role=option]]:text-[13px] [&_[role=option][data-highlighted]]:bg-[var(--docs-tint)] [&_[role=option][data-highlighted]]:text-primary" @escape-key-down="open = false">
           <div v-if="searchResult?.length" class="p-1.5">
             <NuxtLink
               v-for="(item, i) in searchResult"
               :id="i"
               :key="item.id"
               :to="item.id"
-              class="flex p-2 hover:bg-muted hover:cursor-pointer rounded-md select-none"
-              :class="[i === activeSelect && 'bg-muted']"
+              class="flex p-2 hover:bg-muted hover:cursor-pointer rounded-[10px] select-none"
+              :class="[i === activeSelect && 'bg-[var(--docs-tint)] text-primary']"
               @click="open = false; activeSelect = i;"
             >
               <Icon v-if="getItemIcon(item.id)" :name="getItemIcon(item.id)" class="flex-shrink-0 self-center h-4 w-4 mr-2" />

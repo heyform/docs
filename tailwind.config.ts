@@ -10,12 +10,8 @@ export default {
   theme: {
     fontFamily: {
       ...defaultTheme.fontFamily,
-      sans: [
-        ['Public Sans', ...defaultTheme.fontFamily.sans],
-        {
-          fontFeatureSettings: '"cv11"'
-        }
-      ]
+      sans: ['Inter', ...defaultTheme.fontFamily.sans],
+      display: ['Geist', 'Inter', ...defaultTheme.fontFamily.sans],
     },
     container: {
       center: true,

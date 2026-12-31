@@ -1,5 +1,5 @@
 <template>
-  <ul class="space-y-0.5">
+  <ul class="flex flex-col gap-px">
     <template v-for="link in links" :key="link._id">
       <LayoutAsideTreeItem
         :link="link"

@@ -1,7 +1,6 @@
 <template>
-  <UiScrollArea ref="scrollArea" orientation="vertical" class="relative overflow-hidden h-full py-5 pr-4 text-sm" type="hover">
-    <LayoutHeaderNavMobile v-if="isMobile" class="border-b pb-2 mb-4" />
-    <LayoutSearchButton v-if="config.search.inAside" />
+  <nav ref="scrollArea" class="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+    <LayoutHeaderNavMobile v-if="isMobile && config.header.nav?.length" class="border-b pb-2 mb-4" />
     <ul v-if="config.aside.useLevel" class="mb-4 space-y-0.5">
       <li v-for="link in navigation" :key="link.id">
         <NuxtLink
@@ -13,8 +12,11 @@
         </NuxtLink>
       </li>
     </ul>
+    <div v-if="tree[0] && !tree[0].children" class="docs-nav-heading mt-4">
+      Getting started
+    </div>
     <LayoutAsideTree :links="tree" :level="0" />
-  </UiScrollArea>
+  </nav>
 </template>
 
 <script setup lang="ts">
@@ -39,18 +41,18 @@ const tree = computed(() => {
 
 const path = useRoute().path;
 
-// Scroll the active link to the top of the sidebar
 const route = useRoute();
-const scrollArea = ref();
+const scrollArea = ref<HTMLElement>();
 function scrollToActive() {
-  const el = scrollArea.value?.$el as HTMLElement | undefined;
-  const viewport = el?.querySelector<HTMLElement>('[data-radix-scroll-area-viewport]');
-  const active = el?.querySelector<HTMLElement>('a[aria-current="page"]');
-  // Keep the active link below its sticky section heading
-  const heading = active?.closest('[data-aside-section]')?.querySelector<HTMLElement>('[data-aside-heading]');
-  if (viewport && active)
-    viewport.scrollTop += active.getBoundingClientRect().top - viewport.getBoundingClientRect().top - (heading?.offsetHeight ?? 0);
+  const viewport = scrollArea.value;
+  const active = viewport?.querySelector<HTMLElement>('a[aria-current="page"]');
+  if (!viewport || !active)
+    return;
+
+  const top = active.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+  if (top < 32 || top + active.offsetHeight > viewport.clientHeight)
+    viewport.scrollTop += top - viewport.clientHeight / 3;
 }
 onMounted(() => nextTick(scrollToActive));
-watch(() => route.path,() => nextTick(scrollToActive));
+watch(() => route.path, () => nextTick(scrollToActive));
 </script>

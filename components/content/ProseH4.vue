@@ -1,5 +1,5 @@
 <template>
-  <h4 :id="id" class="scroll-m-20 text-base font-semibold tracking-tight text-foreground mt-6">
+  <h4 :id="id" class="mt-6 first:mt-0 font-display text-[15px] font-semibold leading-[1.4] tracking-[-0.01em] text-foreground">
     <NuxtLink
       v-if="id && generate"
       :href="`#${id}`"

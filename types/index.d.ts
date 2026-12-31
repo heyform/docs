@@ -29,6 +29,7 @@ interface DefaultConfig {
       })[];
     })[];
     links: ({
+      title?: string;
       icon: string;
       to: string;
       target: string;

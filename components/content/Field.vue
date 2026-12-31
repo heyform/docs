@@ -1,28 +1,19 @@
 <template>
-  <div class="[&:not(:first-child)]:mt-4 [&:not(:first-child)]:pt-4">
-    <div class="mb-2">
-      <div class="flex space-x-2">
-        <span class="font-bold text-md text-primary">
-          {{ name }}
-        </span>
-        <span v-if="required" class="self-center font-mono text-sm text-muted-foreground">
-          required
-        </span>
-        <span class="flex-1" />
-        <span class="self-center font-mono text-sm text-muted-foreground">
-          {{ type }}
-        </span>
-      </div>
-      <div v-if="defaultValue" class="text-muted-foreground">
-        <ProseCodeInline>
-          {{ defaultValue }}
-        </ProseCodeInline>
-      </div>
+  <div class="docs-field mt-4 border-t py-3.5 [&+.docs-field]:mt-0">
+    <div class="mb-1.5 flex flex-wrap items-center gap-2.5 font-mono tracking-normal">
+      <span class="text-[13px] text-foreground">{{ name }}</span>
+      <span class="text-xs text-muted-foreground">{{ type }}</span>
+      <span v-if="required" class="rounded-full border border-amber-600/20 bg-amber-500/5 px-1.5 font-sans text-[11px] font-medium leading-4 text-amber-700 dark:text-amber-400">
+        Required
+      </span>
+      <ProseCodeInline v-if="defaultValue">
+        {{ defaultValue }}
+      </ProseCodeInline>
     </div>
-    <span class="text-sm text-muted-foreground">
+    <div class="text-[13px] leading-[1.65] text-[var(--docs-secondary)]">
       <ContentSlot unwrap="p" />
       {{ description }}
-    </span>
+    </div>
   </div>
 </template>
 

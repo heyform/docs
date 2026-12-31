@@ -1,7 +1,7 @@
 <template>
   <h2
     :id="id"
-    class="scroll-m-20 text-2xl font-semibold tracking-tight text-slate-900 transition-colors dark:text-slate-100 docs-section"
+    class="mt-11 first:mt-0 font-display text-[22px] font-semibold leading-[1.25] tracking-[-0.02em] text-foreground"
   >
     <NuxtLink v-if="id && generate" :href="`#${id}`">
       <slot />

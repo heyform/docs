@@ -1,31 +1,36 @@
 <template>
-  <div class="grid min-w-0 items-start gap-x-8 gap-y-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] xl:grid-rows-[auto_1fr]">
-    <div class="flex min-w-0 items-start gap-3 rounded-lg border bg-muted px-4 py-3">
-      <span :class="methodColor" class="shrink-0 rounded px-2 text-xs font-semibold leading-6">
+  <div>
+    <div class="flex min-h-11 items-center gap-2.5 rounded-[14px] bg-[var(--docs-code)] px-2 py-1.5 font-mono tracking-normal">
+      <span :class="methodColor" class="shrink-0 rounded-lg px-[7px] text-xs font-medium leading-[22px]">
         {{ method }}
       </span>
-      <code class="min-w-0 break-all text-sm leading-6 text-foreground">{{ path }}</code>
+      <code class="min-w-0 break-all text-[13px] leading-[1.45] text-foreground">{{ path }}</code>
     </div>
 
-    <aside aria-label="Request and response examples" class="api-examples grid min-w-0 auto-rows-max gap-5 xl:sticky xl:top-24 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto">
-      <ContentSlot :use="$slots.examples" />
+    <aside v-if="$slots.examples" aria-label="Request and response examples" class="api-examples my-6">
+      <h2 class="mb-3 font-display text-[22px] font-semibold leading-[1.25] tracking-[-0.02em] text-foreground">
+        Examples
+      </h2>
+      <Examples />
     </aside>
 
-    <div class="min-w-0 xl:col-start-1 xl:row-start-2">
-      <ContentSlot />
-    </div>
+    <ContentSlot />
   </div>
 </template>
 
 <script setup lang="ts">
+import Tabs from './Tabs.vue';
+
 const props = defineProps<{
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   path: string;
 }>();
+const slots = useSlots();
+const Examples = () => h(Tabs, { variant: 'card', padded: false }, { default: slots.examples });
 
 const methodColors = {
   GET: 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
-  POST: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+  POST: 'bg-sky-600/10 text-sky-700 dark:text-sky-300',
   PATCH: 'bg-amber-500/10 text-amber-800 dark:text-amber-300',
   DELETE: 'bg-rose-500/10 text-rose-700 dark:text-rose-300',
 };
@@ -34,8 +39,7 @@ const methodColor = computed(() => methodColors[props.method]);
 
 <style scoped>
 .api-examples :deep(.docs-code) {
-  max-width: none;
-  margin: 0;
+  margin-top: 12px;
 }
 
 .api-examples :deep(button:focus-visible) {

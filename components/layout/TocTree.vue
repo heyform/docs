@@ -1,14 +1,21 @@
 <template>
-  <ul :class="[level !== 0 && 'pl-3']">
-    <li v-for="link in links" :key="link.id" class="py-0.5">
+  <ul class="space-y-px" :class="{ 'pl-3': level }">
+    <li v-for="link in links" :key="link.id">
       <NuxtLink
         :to="`#${link.id}`"
-        class="block border-l-2 border-transparent px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-        :class="[activeHeadings.includes(link.id) && 'border-l-primary/70 bg-accent/40 text-foreground']"
+        class="flex min-h-7 items-center rounded-lg px-2 py-1 transition-colors hover:bg-muted hover:text-foreground max-[899px]:min-h-11"
+        :class="activeId === link.id ? 'bg-foreground/[0.07] text-foreground' : 'text-muted-foreground'"
+        @click="$emit('navigate')"
       >
         {{ link.text }}
       </NuxtLink>
-      <TocTree v-if="link.children" :links="link.children" :level="level + 1" />
+      <LayoutTocTree
+        v-if="link.children"
+        :links="link.children"
+        :level="level + 1"
+        :active-id="activeId"
+        @navigate="$emit('navigate')"
+      />
     </li>
   </ul>
 </template>
@@ -19,16 +26,7 @@ import type { TocLink } from '@nuxt/content';
 defineProps<{
   links: TocLink[];
   level: number;
+  activeId: string;
 }>();
-
-const { activeHeadings, updateHeadings } = useScrollspy();
-
-onMounted(() =>
-  updateHeadings([
-    ...document.querySelectorAll('.docs-content h1'),
-    ...document.querySelectorAll('.docs-content h2'),
-    ...document.querySelectorAll('.docs-content h3'),
-    ...document.querySelectorAll('.docs-content h4'),
-  ]),
-);
+defineEmits<{ navigate: [] }>();
 </script>

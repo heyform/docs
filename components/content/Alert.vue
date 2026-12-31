@@ -1,21 +1,17 @@
 <template>
   <div
-    class="docs-callout [&:not(:first-child)]:mt-6 transition-colors"
+    class="docs-callout [&:not(:first-child)]:mt-6"
     :class="[typeTwClass[normalizedType], to && 'cursor-pointer hover:brightness-[0.985]']"
     @click="alertClick"
   >
-    <div class="flex items-start gap-4">
-      <Icon :name="resolvedIcon" size="20" class="callout-icon mt-0.5 shrink-0" />
-      <div class="min-w-0 flex-1 text-base leading-[1.7] text-muted-foreground">
-        <span v-if="resolvedTitle" class="mb-1 inline-block font-medium text-foreground/85">
-          {{ resolvedTitle }}
-        </span>
-        <div class="[&_p]:m-0 [&_p]:text-base [&_p]:leading-[1.7] [&_a]:underline-offset-4">
-          <slot />
-        </div>
-      </div>
-      <Icon v-if="to" name="lucide:arrow-up-right" class="mt-1 shrink-0 text-foreground/45" size="16" />
+    <Icon :name="resolvedIcon" size="16" class="callout-icon mt-[3px] shrink-0" />
+    <div class="min-w-0 flex-1">
+      <span v-if="resolvedTitle" class="mb-0.5 block font-medium text-foreground" :class="{ 'sr-only': type === 'info' && !title }">
+        {{ resolvedTitle }}
+      </span>
+      <div><slot /></div>
     </div>
+    <Icon v-if="to" name="lucide:arrow-up-right" class="mt-1 shrink-0 text-muted-foreground" size="16" />
   </div>
 </template>
 
@@ -31,19 +27,14 @@ const props = withDefaults(defineProps<{
 });
 
 const typeTwClass = {
-  note: 'bg-slate-500/10 text-foreground/75 [&_.callout-icon]:text-slate-600/70 dark:[&_.callout-icon]:text-slate-300/70',
-  tip: 'bg-emerald-500/10 text-foreground/75 [&_.callout-icon]:text-emerald-700/70 dark:[&_.callout-icon]:text-emerald-300/70',
-  warning: 'bg-amber-500/12 text-foreground/75 [&_.callout-icon]:text-amber-700/70 dark:[&_.callout-icon]:text-amber-300/70',
-  important: 'bg-sky-500/11 text-foreground/75 [&_.callout-icon]:text-sky-700/70 dark:[&_.callout-icon]:text-sky-300/70',
-  'open-source': 'bg-teal-500/10 text-foreground/75 [&_.callout-icon]:text-teal-700/70 dark:[&_.callout-icon]:text-teal-300/70',
-  opensource: 'bg-teal-500/10 text-foreground/75 [&_.callout-icon]:text-teal-700/70 dark:[&_.callout-icon]:text-teal-300/70',
-  beta: 'bg-violet-500/10 text-foreground/75 [&_.callout-icon]:text-violet-700/70 dark:[&_.callout-icon]:text-violet-300/70',
-  pro: 'bg-indigo-500/10 text-foreground/75 [&_.callout-icon]:text-indigo-700/70 dark:[&_.callout-icon]:text-indigo-300/70',
-  'pro-feature': 'bg-indigo-500/10 text-foreground/75 [&_.callout-icon]:text-indigo-700/70 dark:[&_.callout-icon]:text-indigo-300/70',
-  default: 'bg-slate-500/10 text-foreground/75 [&_.callout-icon]:text-slate-600/70 dark:[&_.callout-icon]:text-slate-300/70',
-  info: 'bg-sky-500/11 text-foreground/75 [&_.callout-icon]:text-sky-700/70 dark:[&_.callout-icon]:text-sky-300/70',
-  success: 'bg-emerald-500/10 text-foreground/75 [&_.callout-icon]:text-emerald-700/70 dark:[&_.callout-icon]:text-emerald-300/70',
-  danger: 'bg-amber-500/12 text-foreground/75 [&_.callout-icon]:text-amber-700/70 dark:[&_.callout-icon]:text-amber-300/70',
+  'note': '[&_.callout-icon]:text-primary',
+  'tip': '[--docs-tint:rgb(16_185_129/0.09)] [&_.callout-icon]:text-emerald-600 dark:[&_.callout-icon]:text-emerald-400',
+  'warning': '[--docs-tint:rgb(245_158_11/0.10)] [&_.callout-icon]:text-amber-700 dark:[&_.callout-icon]:text-amber-400',
+  'important': '[&_.callout-icon]:text-primary',
+  'open-source': '[--docs-tint:rgb(20_184_166/0.10)] [&_.callout-icon]:text-teal-600 dark:[&_.callout-icon]:text-teal-400',
+  'beta': '[--docs-tint:rgb(139_92_246/0.10)] [&_.callout-icon]:text-violet-600 dark:[&_.callout-icon]:text-violet-400',
+  'pro': '[--docs-tint:rgb(99_102_241/0.10)] [&_.callout-icon]:text-indigo-600 dark:[&_.callout-icon]:text-indigo-400',
+  'info': '[&_.callout-icon]:text-primary',
 };
 
 const normalizedType = computed(() => {
@@ -62,33 +53,33 @@ const normalizedType = computed(() => {
 });
 
 const titleMap = {
-  note: 'Note',
-  tip: 'Tip',
-  warning: 'Warning',
-  important: 'Important',
+  'note': 'Note',
+  'tip': 'Tip',
+  'warning': 'Warning',
+  'important': 'Important',
   'open-source': 'Open Source',
-  opensource: 'Open Source',
-  beta: 'Beta',
-  pro: 'Pro Feature',
+  'opensource': 'Open Source',
+  'beta': 'Beta',
+  'pro': 'Pro Feature',
   'pro-feature': 'Pro Feature',
-  info: 'Important',
-  success: 'Tip',
-  danger: 'Warning',
+  'info': 'Important',
+  'success': 'Tip',
+  'danger': 'Warning',
 };
 
 const iconMap = {
-  note: 'lucide:info',
-  tip: 'lucide:lightbulb',
-  warning: 'lucide:triangle-alert',
-  important: 'lucide:badge-alert',
+  'note': 'lucide:info',
+  'tip': 'lucide:lightbulb',
+  'warning': 'lucide:triangle-alert',
+  'important': 'lucide:badge-alert',
   'open-source': 'lucide:box',
-  opensource: 'lucide:box',
-  beta: 'lucide:flask-conical',
-  pro: 'lucide:crown',
+  'opensource': 'lucide:box',
+  'beta': 'lucide:flask-conical',
+  'pro': 'lucide:crown',
   'pro-feature': 'lucide:crown',
-  info: 'lucide:info',
-  success: 'lucide:lightbulb',
-  danger: 'lucide:triangle-alert',
+  'info': 'lucide:info',
+  'success': 'lucide:lightbulb',
+  'danger': 'lucide:triangle-alert',
 };
 
 const resolvedTitle = computed(() => props.title || titleMap[normalizedType.value]);

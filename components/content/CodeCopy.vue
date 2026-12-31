@@ -1,5 +1,5 @@
 <template>
-  <button type="button" class="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-all duration-200 group-hover/code:text-foreground hover:bg-foreground/10 hover:text-foreground" title="Copy to clipboard" aria-label="Copy to clipboard" @click="handleClick">
+  <button type="button" class="inline-flex h-8 w-8 text-base max-[899px]:h-11 max-[899px]:w-11 items-center justify-center rounded-md text-muted-foreground transition-all duration-200 group-hover/code:text-foreground hover:bg-foreground/10 hover:text-foreground" title="Copy to clipboard" aria-label="Copy to clipboard" @click="handleClick">
     <Transition name="fade" mode="out-in">
       <Icon
         v-if="copied === false"
@@ -8,7 +8,6 @@
       />
       <Icon
         v-else
-        ref="checkIconRef"
         name="lucide:check"
         class="self-center"
       />
@@ -17,30 +16,21 @@
 </template>
 
 <script setup lang="ts">
-import { useToast } from '@/components/ui/toast/use-toast';
-
 const props = defineProps<{
   code: string;
 }>();
 
-const { toast } = useToast();
-
 const { copy } = useClipboard({ source: props.code });
 const copied = ref(false);
+
+// Show the check for 2s, then go back to the copy icon. A new click restarts the timer.
+const { start: resetLater } = useTimeoutFn(() => {
+  copied.value = false;
+}, 2000, { immediate: false });
 
 async function handleClick() {
   await copy(props.code);
   copied.value = true;
-
-  if (useConfig().value.main.codeCopyToast) {
-    toast({
-      description: 'Copied to clipboard!',
-    });
-  }
+  resetLater();
 }
-
-const checkIconRef = ref<HTMLElement>();
-onClickOutside(checkIconRef, () => {
-  copied.value = false;
-});
 </script>

@@ -13,13 +13,12 @@ export default <RouterConfig>{
         }
 
         if (to.hash) {
-          const el = document.querySelector(to.hash) as any;
+          const el = document.querySelector(to.hash);
           if (!el)
-            resolve({ el: to.hash, top: 0 });
+            return resolve({ el: to.hash, top: 0 });
 
-          const { marginTop } = getComputedStyle(el);
-          const marginTopValue = Number.parseInt(marginTop);
-          const offset = (document.querySelector(to.hash) as any).offsetTop - marginTopValue;
+          const headerHeight = document.querySelector('.docs-header')?.clientHeight ?? 0;
+          const offset = window.scrollY + el.getBoundingClientRect().top - headerHeight - 16;
 
           resolve({
             top: offset,

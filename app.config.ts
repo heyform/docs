@@ -6,7 +6,7 @@ export default defineAppConfig({
     },
     theme: {
       customizable: false,
-      color: 'Blue',
+      color: 'blue',
       radius: 0.5,
     },
     header: {
@@ -19,8 +19,9 @@ export default defineAppConfig({
       },
       nav: [],
       links: [{
-        icon: 'simple-icons:discord',
-        to: 'https://go.heyform.net/discord',
+        title: 'GitHub',
+        icon: 'lucide:github',
+        to: 'https://github.com/heyform/heyform',
         target: '_blank',
       }],
     },
@@ -29,20 +30,16 @@ export default defineAppConfig({
       collapse: false,
     },
     main: {
-      breadCrumb: false,
+      breadCrumb: true,
       showTitle: true,
     },
     footer: {
-      credits: 'Copyright HeyForm © ' + new Date().getFullYear(),
-      links: [{
-        icon: 'lucide:github',
-        to: 'https://github.com/heyform/docs',
-        target: '_blank',
-      }],
+      credits: `Copyright HeyForm © ${new Date().getFullYear()}`,
+      links: [],
     },
     toc: {
       enable: true,
-      title: 'On This Page',
+      title: 'On this page',
       links: [{
         title: 'Star on GitHub',
         icon: 'lucide:star',
@@ -55,7 +52,7 @@ export default defineAppConfig({
         target: '_blank',
       }, {
         title: 'Chat on Discord',
-        icon: 'simple-icons:discord',
+        icon: 'docs:discord',
         to: 'https://go.heyform.net/discord',
         target: '_blank',
       }, {
@@ -67,7 +64,7 @@ export default defineAppConfig({
     },
     search: {
       enable: true,
-      inAside: false,
+      inAside: true,
     },
   },
 });

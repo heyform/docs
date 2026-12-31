@@ -4,7 +4,7 @@
     :alt="alt"
     :width="width"
     :height="height"
-    class="docs-screenshot [&:not(:first-child)]:mt-8 [&:not(:last-child)]:mb-8"
+    class="docs-screenshot medium-zoom-image [&:not(:first-child)]:mt-8 [&:not(:last-child)]:mb-8"
   />
 </template>
 

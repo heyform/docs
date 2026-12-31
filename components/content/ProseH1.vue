@@ -1,5 +1,5 @@
 <template>
-  <h1 :id="id" class="scroll-m-20 mb-4 text-4xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+  <h1 :id="id" class="font-display text-[32px] font-medium leading-[1.1] tracking-[-0.03em] text-foreground">
     <NuxtLink v-if="generate" :href="`#${id}`">
       <slot />
     </NuxtLink>

@@ -1,51 +1,67 @@
-// Credit: nuxt-themes/docus
-
 /**
- * Scrollspy allows you to watch visible headings in a specific page.
- * Useful for table of contents live style updates.
+ * Track the heading currently at or just above the top reading line.
+ * Unlike a full-viewport IntersectionObserver, this never jumps ahead to
+ * headings entering the bottom of the screen and stays accurate during fast scrolls.
  */
 export function useScrollspy() {
-  const observer = ref() as Ref<IntersectionObserver>;
-  const visibleHeadings = ref([]) as Ref<string[]>;
-  const activeHeadings = ref([]) as Ref<string[]>;
+  const activeId = ref('');
+  let headings: HTMLElement[] = [];
+  let rafId = 0;
 
-  const observerCallback = (entries: IntersectionObserverEntry[]) =>
-    entries.forEach((entry) => {
-      const id = entry.target.id;
+  const getActiveHeading = () => {
+    if (!headings.length)
+      return '';
 
-      if (entry.isIntersecting)
-        visibleHeadings.value.push(id);
-      else visibleHeadings.value = visibleHeadings.value.filter(t => t !== id);
-    });
+    const headerHeight = document.querySelector('.docs-header')?.clientHeight ?? 0;
+    const threshold = headerHeight + 32;
 
-  const updateHeadings = (headings: Element[]) => {
-    if (observer.value)
-      observer.value.disconnect();
-    observer.value = new IntersectionObserver(observerCallback);
+    let current = headings[0].id;
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top <= threshold)
+        current = heading.id;
+      else
+        break;
+    }
 
-    headings.forEach((heading) => {
-      observer.value.observe(heading);
-    });
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    if (atBottom) {
+      const last = headings[headings.length - 1];
+      if (last && last.getBoundingClientRect().top < window.innerHeight)
+        current = last.id;
+    }
+
+    return current;
   };
 
-  watch(
-    visibleHeadings,
-    (val, oldVal) => {
-      if (val.length === 0)
-        activeHeadings.value = oldVal;
-      else
-        activeHeadings.value = val;
-    },
-    { deep: true },
-  );
+  const sync = () => {
+    rafId = 0;
+    activeId.value = getActiveHeading();
+  };
+
+  const onScroll = () => {
+    if (!rafId)
+      rafId = window.requestAnimationFrame(sync);
+  };
+
+  const updateHeadings = (elements: HTMLElement[]) => {
+    headings = elements;
+    sync();
+  };
+
+  onMounted(() => {
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+  });
 
   onBeforeUnmount(() => {
-    observer.value?.disconnect();
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('resize', onScroll);
+    if (rafId)
+      window.cancelAnimationFrame(rafId);
   });
 
   return {
-    visibleHeadings,
-    activeHeadings,
+    activeId,
     updateHeadings,
   };
 }

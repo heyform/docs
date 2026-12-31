@@ -37,29 +37,31 @@
     </UiTabsContent>
   </UiTabs>
 
-  <UiCard v-else-if="variant === 'card'" class="[&:not(:first-child)]:mt-5">
+  <div v-else-if="variant === 'card'" class="docs-code">
     <UiScrollArea>
-      <div class="border-b p-0.5 flex text-sm relative overflow-x-auto">
-        <div class="flex p-1">
-          <div
+      <div class="docs-code__header !pl-1.5">
+        <div class="flex gap-0.5 font-sans text-[13px]">
+          <button
             v-for="(slot, i) in ($slots.default?.() ?? [])"
             :key="`${i}${label(slot.props)}`"
+            type="button"
             :value="label(slot.props)"
-            class="flex px-3 py-1.5 rounded-md text-muted-foreground transition-all duration-75 cursor-pointer"
-            :class="[activeTabIndex === i && 'bg-muted text-primary']"
-            @mousedown.left="activeTabIndex = i"
+            class="flex h-7 items-center whitespace-nowrap rounded-lg px-2.5 transition-colors hover:text-foreground max-[899px]:h-11"
+            :aria-pressed="activeTabIndex === i"
+            :class="{ 'bg-[var(--docs-tint)] text-primary': activeTabIndex === i }"
+            @click="activeTabIndex = i"
           >
             <Icon
-              v-if="icon(slot?.props)"
-              :name="icon(slot?.props)!"
+              v-if="slot.props?.icon"
+              :name="slot.props.icon"
               class="self-center mr-1.5"
             />
             {{ label(slot.props) }}
-          </div>
+          </button>
         </div>
         <CodeCopy
           v-if="$slots.default?.()[activeTabIndex]?.props?.code"
-          class="self-center ml-auto mr-3 pl-2"
+          class="ml-auto shrink-0"
           :code="$slots.default?.()[activeTabIndex]?.props?.code"
         />
       </div>
@@ -76,7 +78,7 @@
     >
       <component :is="slot" :in-group="true" />
     </div>
-  </UiCard>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -115,6 +117,6 @@ function icon(props: any) {
 }
 
 function label(props: any) {
-  return props?.label || props?.filename;
+  return props?.label || props?.filename || props?.language;
 }
 </script>

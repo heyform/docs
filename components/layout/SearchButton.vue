@@ -1,23 +1,14 @@
 <template>
-  <UiButton
+  <button
     v-if="enable"
-    variant="outline"
-    class="pr-1.5 h-8 self-center w-full rounded-md font-normal text-muted-foreground hover:text-accent-foreground"
-    :class="[inAside ? 'mb-4' : 'md:w-40 lg:w-64']"
-    @click="isOpen = true"
+    class="mb-2 flex h-8 shrink-0 items-center gap-2 rounded-[10px] border bg-background pl-[9px] pr-[5px] text-muted-foreground transition-colors hover:text-foreground"
   >
-    <span class="overflow-hidden mr-auto">
-      Search...
-    </span>
-    <Kbd class="hidden md:block ml-auto">
-      <span class="text-xs">⌘</span>K
-    </Kbd>
-  </UiButton>
-
-  <LayoutSearchDialog v-model:open="isOpen" />
+    <Icon name="lucide:search" size="16" />
+    Search
+    <kbd class="ml-auto rounded-lg border bg-white px-1 font-sans text-[11px] font-medium leading-4 shadow-sm dark:bg-muted">⌘K</kbd>
+  </button>
 </template>
 
 <script setup lang="ts">
-const isOpen = ref(false);
-const { enable, inAside } = useConfig().value.search;
+const { enable } = useConfig().value.search;
 </script>

@@ -2,7 +2,7 @@
   <NuxtLink
     :href="href"
     :target="target"
-    class="text-[#106BF3] underline decoration-[#106BF3]/40 underline-offset-4 transition-colors hover:text-[#106BF3]/80 hover:decoration-[#106BF3]"
+    class="font-medium text-primary underline decoration-primary/40 decoration-[1.5px] underline-offset-[3px] transition-colors hover:decoration-primary"
   >
     <slot />
   </NuxtLink>

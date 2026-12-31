@@ -1,24 +1,15 @@
 <template>
-  <div class="docs-code group/code" :class="[inGroup && 'rounded-none border-x-0 border-b-0 mb-0 mt-0']">
-    <div v-if="!inGroup && filename" class="docs-code__header">
-      <Icon v-if="icon" :name="icon" class="self-center" />
-      <span class="docs-label">{{ filename }}</span>
-      <span class="ml-auto">
-        <CodeCopy :code="code" />
-      </span>
+  <div class="group/code" :class="{ 'docs-code': !inGroup }">
+    <div v-if="!inGroup" class="docs-code__header">
+      <span>{{ filename || language }}</span>
+      <CodeCopy class="ml-auto" :code="code" />
     </div>
-    <UiScrollArea :class="!filename && 'mr-12'">
-      <div
-        class="docs-code__body overflow-x-auto"
-        :class="`highlight-${language}`"
-      >
+    <UiScrollArea>
+      <div :class="`highlight-${language}`">
         <slot />
       </div>
       <ScrollBar orientation="horizontal" />
     </UiScrollArea>
-    <span v-if="!filename" class="docs-copy-button">
-      <CodeCopy :code="code" />
-    </span>
   </div>
 </template>
 
@@ -26,7 +17,7 @@
 import type { BuiltinLanguage } from 'shiki';
 import ScrollBar from '../ui/scroll-area/ScrollBar.vue';
 
-const props = defineProps({
+defineProps({
   code: {
     type: String,
     default: '',
@@ -48,9 +39,6 @@ const props = defineProps({
     default: () => [],
   },
 });
-
-const iconMap = new Map(Object.entries(useConfig().value.main.codeIcon));
-const icon = iconMap.get(props.filename?.toLowerCase()) || iconMap.get(props.language);
 </script>
 
 <style>
@@ -62,14 +50,4 @@ const icon = iconMap.get(props.filename?.toLowerCase()) || iconMap.get(props.lan
 .fade-leave-to {
   opacity: 0;
 }
-
-.shiki .line.highlight {
-  background-color: hsl(var(--foreground) / 0.08);
-}
-
-.shiki .line {
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
-}
-
 </style>

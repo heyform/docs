@@ -3,10 +3,12 @@ import { fileURLToPath } from 'node:url';
 
 export default defineNuxtConfig({
   devtools: { enabled: true },
+
   site: {
     url: 'https://docs.heyform.net',
     name: 'HeyForm Help Center'
   },
+
   modules: [
     '@nuxtjs/tailwindcss',
     'shadcn-nuxt',
@@ -17,9 +19,11 @@ export default defineNuxtConfig({
     '@nuxtjs/color-mode',
     '@nuxtjs/sitemap',
   ],
+
   plugins: [
     './plugins/medium-zoom.client.ts',
   ],
+
   nitro: {
     // Raw Markdown for /llms-full.txt.
     serverAssets: [{ baseName: 'docs', dir: fileURLToPath(new URL('./content', import.meta.url)) }],
@@ -27,6 +31,7 @@ export default defineNuxtConfig({
       routes: ['/llms.txt', '/llms-full.txt'],
     },
   },
+
   image: {
     quality: 100,
     ipx: {
@@ -35,6 +40,19 @@ export default defineNuxtConfig({
       },
     },
   },
+
+  icon: {
+    customCollections: [
+      {
+        prefix: 'docs',
+        dir: './assets/icons',
+      },
+    ],
+    clientBundle: {
+      includeCustomCollections: true,
+    },
+  },
+
   shadcn: {
     /**
      * Prefix for all the imported component
@@ -46,6 +64,7 @@ export default defineNuxtConfig({
      */
     componentDir: './components/ui',
   },
+
   components: {
     dirs: [
       {
@@ -54,10 +73,13 @@ export default defineNuxtConfig({
       },
     ],
   },
+
   colorMode: {
     classSuffix: '',
   },
+
   css: ['@/assets/css/themes.css', '@/assets/css/docs-system.css'],
+
   content: {
     documentDriven: true,
     highlight: {
@@ -76,6 +98,7 @@ export default defineNuxtConfig({
       },
     },
   },
+
   typescript: {
     tsConfig: {
       compilerOptions: {
@@ -83,4 +106,6 @@ export default defineNuxtConfig({
       },
     },
   },
+
+  compatibilityDate: '2026-12-31',
 });

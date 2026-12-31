@@ -27,13 +27,13 @@ useServerHead({
   link: [
     {
       rel: 'stylesheet',
-      href: 'https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap',
-      crossorigin: ''
+      href: 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap',
+      crossorigin: '',
     },
     {
       rel: 'canonical',
-      href: 'https://docs.heyform.net' + route.path
-    }
+      href: `https://docs.heyform.net${route.path}`,
+    },
   ],
   htmlAttrs: {
     class: themeClass.value,
@@ -41,8 +41,8 @@ useServerHead({
   },
   script: [
     {
-      src: 'https://analytics.heyform.net/js/script.js',
-      defer: true,
+      'src': 'https://analytics.heyform.net/js/script.js',
+      'defer': true,
       'data-domain': 'heyform.net',
     },
   ],

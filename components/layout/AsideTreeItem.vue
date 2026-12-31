@@ -1,29 +1,29 @@
 <template>
   <li :data-aside-section="link.children && level === 0 ? '' : undefined">
     <template v-if="link.children && level === 0">
-      <div data-aside-heading class="sticky top-0 z-10 bg-background px-3 pb-1 pt-5 font-semibold text-foreground">
+      <div class="docs-nav-heading sticky top-0 z-10">
         {{ link.title }}
       </div>
       <LayoutAsideTree :links="link.children" :level="level + 1" />
     </template>
     <UiCollapsible v-else-if="link.children" v-model:open="isOpen">
       <UiCollapsibleTrigger
-        class="flex w-full items-center gap-1 rounded-lg px-3 py-1.5 text-left transition-colors hover:bg-muted"
-        :class="isActive || isInside ? activeText : inactiveText"
+        class="docs-nav-link"
       >
+        <Icon :name="link.icon || 'lucide:folder'" size="16" class="shrink-0" />
         {{ link.title }}
-        <Icon :name="isOpen ? 'lucide:chevron-down' : 'lucide:chevron-right'" size="14" class="text-muted-foreground" />
+        <Icon :name="isOpen ? 'lucide:chevron-down' : 'lucide:chevron-right'" size="14" class="ml-auto shrink-0 text-muted-foreground" />
       </UiCollapsibleTrigger>
       <UiCollapsibleContent>
-        <LayoutAsideTree :links="link.children" :level="level + 1" class="ml-6 mt-0.5" />
+        <LayoutAsideTree :links="link.children" :level="level + 1" class="mt-px pl-6" />
       </UiCollapsibleContent>
     </UiCollapsible>
     <NuxtLink
       v-else
       :to="link._path"
-      class="block w-full rounded-lg px-3 py-1.5 transition-colors hover:bg-muted"
-      :class="isActive ? ['bg-muted', activeText] : inactiveText"
+      class="docs-nav-link"
     >
+      <Icon v-if="level <= 1" :name="link.icon || 'lucide:book-open'" size="16" class="shrink-0" />
       {{ link.title }}
     </NuxtLink>
   </li>
@@ -50,7 +50,4 @@ watch(isInside, (v) => {
   if (v)
     isOpen.value = true;
 });
-const isActive = computed(() => props.link._path === route.path);
-const activeText = 'font-semibold text-black dark:text-foreground';
-const inactiveText = 'text-foreground/80 hover:text-foreground';
 </script>

@@ -1,6 +1,6 @@
 <template>
   <UiNavigationMenu>
-    <UiNavigationMenuList>
+    <UiNavigationMenuList class="gap-x-0.5">
       <UiNavigationMenuItem v-for="(item, i) in nav" :key="i">
         <template v-if="item.links">
           <UiNavigationMenuTrigger class="font-semibold bg-transparent">
@@ -25,11 +25,14 @@
             </ul>
           </UiNavigationMenuContent>
         </template>
-        <NuxtLink v-else :to="item.to" :target="item.target">
-          <Icon name="lucide:arrow-up-right" class="absolute right-2 top-2 text-muted-foreground" size="13" />
-          <div class="pr-6 font-semibold bg-transparent" :class="navigationMenuTriggerStyle()">
-            {{ item.title }}
-          </div>
+        <NuxtLink
+          v-else
+          :to="item.to"
+          :target="item.target"
+          class="docs-tab"
+          :class="{ 'is-active': item.to === '/' ? !route.path.startsWith('/rest-api') : route.path.startsWith(item.to) }"
+        >
+          {{ item.title }}
         </NuxtLink>
       </UiNavigationMenuItem>
     </UiNavigationMenuList>
@@ -37,7 +40,6 @@
 </template>
 
 <script setup lang="ts">
-import { navigationMenuTriggerStyle } from '@/components/ui/navigation-menu';
-
+const route = useRoute();
 const { nav } = useConfig().value.header;
 </script>
